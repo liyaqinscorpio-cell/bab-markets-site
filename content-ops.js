@@ -1,0 +1,25 @@
+const configured = window.SUPABASE_URL && !window.SUPABASE_URL.includes('请填写');
+const client = configured ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY) : null;
+const queueKey = 'bab-content-queue-v1';
+const platforms = {douyin:'抖音',xiaohongshu:'小红书',wechat:'微信公众号',zhihu:'知乎',weibo:'微博','video-account':'视频号'};
+const topics = {
+  'futures-basics':{title:'期货基础：合约与保证金',points:['用一张图理解合约单位、报价单位与最小变动价位。','保证金是履约保障，不等于产品全部价值。','先阅读产品规则，再决定是否继续了解。']},
+  'risk-management':{title:'风险管理：仓位与止损',points:['先设定可承受的资金波动范围。','避免在不理解规则时集中配置。','任何计划都应预留调整空间并及时复盘。']},
+  'product-rules':{title:'产品规则：交易时间与费用',points:['交易时间、结算安排和费用标准会影响使用体验。','不同产品的规则与流动性并不相同。','以平台最新公开规则为准。']},
+  'metals-basics':{title:'贵金属基础：影响因素',points:['宏观数据、货币环境和供需变化均可能影响价格。','价格波动存在不确定性。','了解产品机制和风险说明是开始前的重要步骤。']}
+};
+let currentDraft = null;
+let queue = JSON.parse(localStorage.getItem(queueKey) || '[]');
+const esc = value => String(value || '').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
+const saveQueue = () => localStorage.setItem(queueKey,JSON.stringify(queue));
+function renderQueue(){const root=document.querySelector('#queue-list');const ordered=[...queue].sort((a,b)=>b.date.localeCompare(a.date));root.innerHTML=ordered.length?ordered.map(item=>`<article class="queue-item ${item.status==='已发布'?'published':''}"><div><h3>${esc(item.topicName)}</h3><p>${esc(item.platformName)} · ${esc(item.date)} · ${esc(item.contentId)}</p></div><div><p>状态</p><b>${esc(item.status)}</b></div><div><p>推广链接</p><a href="${esc(item.link)}" target="_blank" rel="noopener">打开页面</a></div><button class="button secondary small" data-publish="${esc(item.id)}">${item.status==='已发布'?'标记待发布':'标记已发布'}</button></article>`).join(''):'<p class="quiet">尚未加入内容。先生成一条内容草稿。</p>';document.querySelectorAll('[data-publish]').forEach(button=>button.addEventListener('click',()=>{queue=queue.map(item=>item.id===button.dataset.publish?{...item,status:item.status==='已发布'?'待发布':'已发布'}:item);saveQueue();renderQueue();}));}
+function makeDraft(values){const topic=topics[values.topic],platform=platforms[values.platform];const link=new URL('https://babm-612.netlify.app/r');link.searchParams.set('utm_source',values.platform);link.searchParams.set('utm_medium','content');link.searchParams.set('utm_campaign',values.topic);link.searchParams.set('utm_content',values.contentId);const head=values.platform==='wechat'?`【${topic.title}】\n`:`#${topic.title.replace('：',' ')}#\n`;const body=`${head}${topic.points.map((item,index)=>`${index+1}. ${item}`).join('\n')}\n\n想系统了解产品规则、服务流程与风险说明，可访问：\n${link}\n\n风险提示：相关产品可能出现价格波动和资金损失。请结合自身情况审慎了解。`;return{id:crypto.randomUUID(),date:values.publishDate,platform:values.platform,platformName:platform,topic:values.topic,topicName:topic.title,contentId:values.contentId,link:link.toString(),body,status:'待发布'};}
+document.querySelector('#content-form').publishDate.value=new Date().toISOString().slice(0,10);
+document.querySelector('#content-form').addEventListener('submit',event=>{event.preventDefault();currentDraft=makeDraft(Object.fromEntries(new FormData(event.currentTarget)));document.querySelector('#draft-title').textContent=`${currentDraft.platformName} · ${currentDraft.topicName}`;document.querySelector('#draft-copy').textContent=currentDraft.body;const link=document.querySelector('#draft-link');link.href=currentDraft.link;link.textContent=currentDraft.link;document.querySelector('#draft-panel').hidden=false;});
+document.querySelector('#copy-draft').addEventListener('click',async()=>{if(!currentDraft)return;await navigator.clipboard.writeText(currentDraft.body);const button=document.querySelector('#copy-draft');button.textContent='已复制';setTimeout(()=>button.textContent='复制内容',1500);});
+document.querySelector('#save-draft').addEventListener('click',()=>{if(!currentDraft)return;if(!queue.some(item=>item.id===currentDraft.id)){queue.push(currentDraft);saveQueue();renderQueue();}document.querySelector('#save-draft').textContent='已加入队列';});
+document.querySelector('#open-link').addEventListener('click',()=>{if(currentDraft)window.open(currentDraft.link,'_blank','noopener');});
+document.querySelector('#export-queue').addEventListener('click',()=>{const rows=['日期,平台,主题,内容编号,状态,推广链接',...queue.map(x=>[x.date,x.platformName,x.topicName,x.contentId,x.status,x.link].map(v=>'"'+String(v).replaceAll('"','""')+'"').join(','))];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='内容发布队列.csv';a.click();URL.revokeObjectURL(a.href);});
+document.querySelector('#ops-sign-out').addEventListener('click',async()=>{await client.auth.signOut();location.href='admin.html';});
+renderQueue();
+if(!client){document.querySelector('#ops-login').textContent='管理员服务正在配置中。';}else{client.auth.getSession().then(({data})=>{if(data.session){document.querySelector('#ops-login').hidden=true;document.querySelector('#ops-view').hidden=false;}else{location.href='admin.html';}});}

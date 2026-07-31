@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>BAB Markets · 管理员客户看板</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <link rel="stylesheet" href="tracking.css" />
+</head>
+<body class="admin-body">
+  <main class="admin-shell">
+    <section id="login-view" class="login-card">
+      <p class="eyebrow">BAB Markets</p><h1>管理员登录</h1>
+      <p>登录后可查看和处理客户主动提交的预约信息。</p>
+      <form id="login-form"><label>邮箱<input type="email" name="email" required /></label><label>密码<input type="password" name="password" required /></label><button class="button primary" type="submit">登录</button><p id="login-status" class="form-status"></p></form>
+    </section>
+    <section id="board-view" hidden>
+      <header class="admin-header"><div><p class="eyebrow">管理员专属</p><h1>客户跟进看板</h1></div><div class="admin-actions"><a class="button secondary" href="content-ops.html">内容运营中心</a><button id="sign-out" class="button secondary">退出登录</button></div></header>
+      <div class="metrics" id="metrics"></div>
+      <section class="tracking-card"><div><p class="eyebrow">来源追踪</p><h2>推广链接生成器</h2><p>为每条内容生成专属链接，客户登记后自动归入对应来源。</p></div><form id="link-form" class="link-form"><input name="source" required placeholder="渠道，例如 douyin" /><input name="campaign" required placeholder="内容主题，例如 futures-basics" /><input name="content" placeholder="内容编号，例如 day-01" /><button class="button primary" type="submit">生成链接</button></form><p id="tracking-link" class="tracking-link"></p></section>
+      <div class="toolbar"><label>状态筛选<select id="status-filter"><option value="全部">全部状态</option><option>待添加</option><option>已添加</option><option>已发送资料</option><option>已预约</option><option>已完成</option></select></label><label>来源筛选<select id="source-filter"><option value="全部">全部来源</option></select></label><button id="export-data" class="button secondary small">导出 CSV</button></div><div id="source-summary" class="source-summary"></div>
+      <div class="table-wrap"><table><thead><tr><th>登记时间</th><th>称呼 / 联系方式</th><th>来源</th><th>服务通道</th><th>关注主题</th><th>备注</th><th>服务进度</th></tr></thead><tbody id="lead-list"></tbody></table></div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin.js"></script>
+</body>
+</html>

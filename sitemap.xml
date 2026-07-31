@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://grh-service.netlify.app/</loc>
+  </url>
+  <url><loc>https://grh-service.netlify.app/articles.html</loc></url>
+  <url><loc>https://grh-service.netlify.app/article-futures-basics.html</loc></url>
+  <url><loc>https://grh-service.netlify.app/article-margin-basics.html</loc></url>
+  <url><loc>https://grh-service.netlify.app/article-risk-management.html</loc></url>
+  <url><loc>https://grh-service.netlify.app/article-product-rules.html</loc></url>
+</urlset>

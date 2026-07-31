@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.grh.hk/wechat-service/sitemap.xml
